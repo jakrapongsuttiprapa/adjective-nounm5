@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎯 Parts of Speech QUIZ | ม.5</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg1:#0f0c29;--bg2:#302b63;--bg3:#24243e;
+  --indigo:#6366f1;--violet:#8b5cf6;--green:#22c55e;
+  --red:#ef4444;--amber:#f59e0b;--cyan:#06b6d4;
+  --white:#ffffff;--surface:#f8f9ff;--txt:#1e293b;--muted:#64748b;
+}
+html,body{height:100%;overflow:hidden;font-family:'Kanit',sans-serif;
+  background:linear-gradient(135deg,var(--bg1),var(--bg2),var(--bg3));
+  user-select:none;-webkit-user-select:none}
+/* ── FLOATING BG WORDS ── */
+#bg-words{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.bg-word{position:absolute;font-weight:900;letter-spacing:.05em;color:rgba(255,255,255,.04);
+  font-size:clamp(40px,8vw,120px);pointer-events:none;animation:wdrift var(--d,20s) ease-in-out infinite var(--del,0s) alternate}
+@keyframes wdrift{0%{transform:translateY(0) rotate(var(--r,0deg))}100%{transform:translateY(-30px) rotate(var(--r2,-5deg))}}
+/* ── SCREENS ── */
+.screen{display:none;position:fixed;inset:0;z-index:10;align-items:center;justify-content:center;overflow-y:auto;padding:20px}
+.screen.active{display:flex}
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+@keyframes bounceIn{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+@keyframes pop{0%{transform:scale(0);opacity:0}80%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes confFall{0%{transform:translateY(-100px) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+/* ── CARDS ── */
+.card{background:#fff;border-radius:24px;box-shadow:0 30px 80px rgba(0,0,0,.5);padding:40px;width:100%}
+.glass{background:rgba(255,255,255,.1);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:20px}
+/* ── BUTTONS ── */
+.btn{border:none;border-radius:16px;font-family:'Kanit',sans-serif;font-weight:700;cursor:pointer;
+  transition:all .2s;outline:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:active{transform:scale(.95)}
+.btn-primary{background:linear-gradient(135deg,var(--indigo),var(--violet));color:#fff;
+  padding:16px 40px;font-size:1.1rem;box-shadow:0 8px 25px rgba(99,102,241,.45)}
+.btn-primary:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 16px 40px rgba(99,102,241,.55)}
+.btn-danger{background:linear-gradient(135deg,var(--red),#dc2626);color:#fff;padding:10px 24px;font-size:.95rem}
+.btn-success{background:linear-gradient(135deg,var(--green),#16a34a);color:#fff;padding:14px 30px;font-size:1rem}
+.btn-ghost{background:transparent;border:2px solid rgba(255,255,255,.35);color:#fff;padding:12px 28px;font-size:1rem}
+.btn-ghost:hover{background:rgba(255,255,255,.1);transform:translateY(-2px)}
+.btn-sm{padding:9px 20px;font-size:.88rem}
+/* ── INPUTS ── */
+.inp{width:100%;border:2.5px solid #e5e7eb;border-radius:14px;padding:14px 18px;
+  font-family:'Kanit',sans-serif;font-size:1rem;color:var(--txt);outline:none;
+  transition:all .2s;background:#fff}
+.inp:focus{border-color:var(--indigo);box-shadow:0 0 0 4px rgba(99,102,241,.15)}
+.inp-err{border-color:var(--red) !important;animation:shk .35s ease}
+label{display:block;font-weight:600;color:#374151;margin-bottom:8px;font-size:.93rem}
+.fg{margin-bottom:20px}
+/* ── GRAMMAR BADGE ── */
+.gbadge{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:6px 14px;font-size:.85rem}
+.part-a{color:#93c5fd;font-weight:800}
+.part-adj{color:#fcd34d;font-weight:800}
+.part-n{color:#86efac;font-weight:800}
+/* ── OPTION BUTTONS ── */
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px 20px;
+  border-radius:16px;border:2.5px solid #e5e7eb;background:#fff;
+  font-family:'Kanit',sans-serif;font-size:1.05rem;font-weight:500;color:var(--txt);
+  cursor:pointer;transition:all .22s;margin-bottom:11px;opacity:0;
+  animation:fadeUp .35s ease forwards}
+.opt:hover:not([disabled]){border-color:var(--indigo);box-shadow:0 8px 24px rgba(99,102,241,.2);transform:translateY(-2px) scale(1.01)}
+.opt[disabled]{cursor:default}
+.opt.correct{border-color:var(--green) !important;background:linear-gradient(135deg,#dcfce7,#bbf7d0) !important;color:#166534 !important;transform:scale(1.02) !important;box-shadow:0 8px 24px rgba(34,197,94,.3) !important}
+.opt.wrong{border-color:var(--red) !important;background:linear-gradient(135deg,#fee2e2,#fecaca) !important;color:#991b1b !important;animation:shk .35s ease !important}
+.oletter{display:inline-flex;align-items:center;justify-content:center;
+  min-width:32px;height:32px;background:linear-gradient(135deg,var(--indigo),var(--violet));
+  color:#fff;border-radius:50%;font-size:.82rem;font-weight:800;flex-shrink:0}
+.opt.correct .oletter{background:var(--green)}
+.opt.wrong .oletter{background:var(--red)}
+/* ── PROGRESS ── */
+.ptrack{height:10px;background:rgba(255,255,255,.15);border-radius:10px;overflow:hidden}
+.pfill{height:100%;background:linear-gradient(90deg,var(--indigo),var(--violet),#ec4899);
+  border-radius:10px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+/* ── VIOLATION BANNER ── */
+#vbanner{position:fixed;top:0;left:0;right:0;z-index:9999;display:none;
+  background:linear-gradient(135deg,var(--red),#b91c1c);color:#fff;
+  text-align:center;padding:13px;font-weight:700;font-size:1rem;
+  animation:fadeUp .3s ease}
+/* ── SCORE CIRCLE ── */
+.score-ring{position:relative;width:140px;height:140px;margin:0 auto 24px}
+.score-ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.score-ring .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+/* ── ADMIN ── */
+.adm-wrap{max-width:1040px;width:100%;background:#fff;border-radius:24px;
+  box-shadow:0 30px 80px rgba(0,0,0,.5);padding:36px;max-height:90vh;overflow-y:auto}
+.atbl{width:100%;border-collapse:collapse;font-size:.88rem}
+.atbl th{background:#f8f9fa;padding:11px 14px;text-align:left;font-weight:700;
+  color:#374151;border-bottom:2px solid #e5e7eb;white-space:nowrap;position:sticky;top:0}
+.atbl td{padding:11px 14px;border-bottom:1px solid #f3f4f6;color:#374151}
+.atbl tr:hover td{background:#f9fafb}
+.bdg{display:inline-block;padding:3px 11px;border-radius:20px;font-size:.78rem;font-weight:700}
+.b-ex{background:#dcfce7;color:#166534}
+.b-vg{background:#dbeafe;color:#1e40af}
+.b-ok{background:#fef3c7;color:#92400e}
+.b-fl{background:#fee2e2;color:#991b1b}
+/* ── WRONG ANSWERS LIST ── */
+.wi{display:flex;gap:12px;padding:12px;background:#fef2f2;border-left:4px solid var(--red);border-radius:10px;margin-bottom:8px;font-size:.92rem}
+/* ── CONFETTI ── */
+.conf{position:fixed;width:10px;height:10px;border-radius:2px;
+  animation:confFall linear forwards;pointer-events:none;z-index:9990}
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-thumb{background:var(--indigo);border-radius:3px}
+::-webkit-scrollbar-track{background:transparent}
+/* ── RESPONSIVE ── */
+@media(max-width:640px){
+  .card{padding:24px}.adm-wrap{padding:20px}
+  .welcome-title{font-size:2.2rem}
+  .qcard{padding:24px}#qt{font-size:1.4rem}
+  .opt{font-size:.95rem;padding:13px 16px}
+}
+</style>
+</head>
+<body>
+
+<!-- Floating grammar words background -->
+<div id="bg-words">
+  <span class="bg-word" style="left:3%;top:8%;--d:22s;--del:0s;--r:-8deg;--r2:-12deg">a/an</span>
+  <span class="bg-word" style="left:55%;top:5%;--d:18s;--del:-4s;--r:6deg;--r2:10deg">NOUN</span>
+  <span class="bg-word" style="left:25%;top:55%;--d:25s;--del:-7s;--r:-3deg;--r2:4deg">ADJ</span>
+  <span class="bg-word" style="left:70%;top:60%;--d:20s;--del:-2s;--r:12deg;--r2:6deg">VERB</span>
+  <span class="bg-word" style="left:10%;top:78%;--d:16s;--del:-9s;--r:-6deg;--r2:-2deg">PHRASE</span>
+  <span class="bg-word" style="left:80%;top:30%;--d:23s;--del:-5s;--r:4deg;--r2:8deg">an</span>
+</div>
+
+<!-- Violation banner -->
+<div id="vbanner">⚠️ <span id="vtxt">ตรวจพบการทุจริต!</span></div>
+
+<!-- ══════════════ SCREEN 1 : WELCOME ══════════════ -->
+<div id="screen-welcome" class="screen active">
+<div style="text-align:center;max-width:580px;width:100%;animation:fadeUp .6s ease">
+
+  <div style="font-size:5rem;margin-bottom:12px;animation:float 3s ease-in-out infinite">📖</div>
+
+  <h1 style="font-size:clamp(2rem,7vw,3.2rem);font-weight:900;color:#fff;line-height:1.1;margin-bottom:8px">
+    Parts of Speech<br>
+    <span style="background:linear-gradient(90deg,#fde68a,#fbbf24,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent">QUIZ 🎯</span>
+  </h1>
+  <p style="color:rgba(255,255,255,.65);font-size:1.05rem;margin-bottom:16px">ระดับชั้น มัธยมศึกษาปีที่ 5</p>
+
+  <div class="gbadge" style="margin:0 auto 32px">
+    <span class="part-a">a/an</span>
+    <span style="color:rgba(255,255,255,.5)">+</span>
+    <span class="part-adj">adjective</span>
+    <span style="color:rgba(255,255,255,.5)">+</span>
+    <span class="part-n">noun</span>
+  </div>
+
+  <div style="display:flex;gap:14px;justify-content:center;margin-bottom:36px">
+    <div class="glass" style="text-align:center;padding:18px 28px">
+      <div style="font-size:2rem;font-weight:900;color:#fff">20</div>
+      <div style="color:rgba(255,255,255,.6);font-size:.85rem">ข้อ</div>
+    </div>
+    <div class="glass" style="text-align:center;padding:18px 28px">
+      <div style="font-size:2rem;font-weight:900;color:#fff">20</div>
+      <div style="color:rgba(255,255,255,.6);font-size:.85rem">คะแนน</div>
+    </div>
+    <div class="glass" style="text-align:center;padding:18px 28px">
+      <div style="font-size:2rem;font-weight:900;color:#fff">4</div>
+      <div style="color:rgba(255,255,255,.6);font-size:.85rem">ตัวเลือก</div>
+    </div>
+  </div>
+
+  <button class="btn btn-primary" style="font-size:1.2rem;padding:18px 56px;margin-bottom:16px" onclick="go('register')">
+    🚀 เริ่มทำข้อสอบ
+  </button><br>
+  <button class="btn btn-ghost btn-sm" onclick="adminLogin()">🔐 Admin</button>
+
+  <p style="color:rgba(255,255,255,.25);font-size:.75rem;margin-top:20px">J. SUTTIPRAPA ENGLISH COURSE</p>
+</div>
+</div>
+
+<!-- ══════════════ SCREEN 2 : REGISTER ══════════════ -->
+<div id="screen-register" class="screen">
+<div class="card" style="max-width:480px;animation:fadeUp .5s ease">
+  <div style="text-align:center;margin-bottom:28px">
+    <div style="font-size:2.4rem;margin-bottom:6px">📝</div>
+    <h2 style="font-size:1.6rem;font-weight:800;color:var(--txt)">ลงทะเบียน</h2>
+    <p style="color:var(--muted);font-size:.93rem">กรอกข้อมูลให้ครบก่อนเริ่มสอบ</p>
+  </div>
+
+  <div class="fg">
+    <label>👤 ชื่อ</label>
+    <input id="fn" class="inp" type="text" placeholder="ชื่อ (ไม่ต้องมีคำนำหน้า)" autocomplete="off">
+  </div>
+  <div class="fg">
+    <label>👤 นามสกุล</label>
+    <input id="ln" class="inp" type="text" placeholder="นามสกุล" autocomplete="off">
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+    <div class="fg">
+      <label>🔢 เลขที่</label>
+      <input id="num" class="inp" type="number" placeholder="เลขที่" min="1" max="60" autocomplete="off">
+    </div>
+    <div class="fg">
+      <label>🏫 ชั้น</label>
+      <select id="cls" class="inp" style="appearance:none;cursor:pointer">
+        <option value="">-- เลือก --</option>
+        <optgroup label="ม.4">
+          <option>ม.4/1</option><option>ม.4/2</option><option>ม.4/3</option><option>ม.4/4</option>
+        </optgroup>
+        <optgroup label="ม.5">
+          <option>ม.5/1</option><option>ม.5/2</option><option>ม.5/3</option><option>ม.5/4</option>
+        </optgroup>
+      </select>
+    </div>
+  </div>
+
+  <button class="btn btn-primary" style="width:100%;margin-top:6px;font-size:1.05rem" onclick="reg()">ถัดไป →</button>
+  <button class="btn" style="width:100%;margin-top:10px;background:#f1f5f9;color:#64748b;padding:13px;font-size:.95rem" onclick="go('welcome')">← กลับ</button>
+</div>
+</div>
+
+<!-- ══════════════ SCREEN 3 : RULES ══════════════ -->
+<div id="screen-rules" class="screen">
+<div class="card" style="max-width:480px;animation:fadeUp .5s ease">
+  <div style="text-align:center;margin-bottom:22px">
+    <div style="font-size:2.4rem;margin-bottom:6px">📋</div>
+    <h2 style="font-size:1.6rem;font-weight:800;color:var(--txt)">กฎการสอบ</h2>
+  </div>
+
+  <!-- Student info chip -->
+  <div style="background:linear-gradient(135deg,var(--indigo),var(--violet));border-radius:16px;padding:16px;text-align:center;color:#fff;margin-bottom:22px">
+    <div style="font-size:.8rem;opacity:.75">ผู้เข้าสอบ</div>
+    <div id="r-name" style="font-size:1.25rem;font-weight:800">-</div>
+    <div id="r-info" style="font-size:.88rem;opacity:.8">-</div>
+  </div>
+
+  <!-- Rules list -->
+  <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:24px">
+    <div style="display:flex;align-items:flex-start;gap:12px;background:#f0f4ff;border-radius:12px;padding:12px">
+      <div style="background:#dbeafe;border-radius:10px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0">📝</div>
+      <div><strong style="color:var(--txt)">20 ข้อ 20 คะแนน</strong><br><span style="color:var(--muted);font-size:.88rem">ข้อละ 1 คะแนน เลือกคำตอบที่ถูกต้อง</span></div>
+    </div>
+    <div style="display:flex;align-items:flex-start;gap:12px;background:#f0fdf4;border-radius:12px;padding:12px">
+      <div style="background:#dcfce7;border-radius:10px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0">🔀</div>
+      <div><strong style="color:var(--txt)">สลับลำดับข้อสอบ</strong><br><span style="color:var(--muted);font-size:.88rem">ข้อสอบและตัวเลือกถูกสุ่มทุกครั้ง</span></div>
+    </div>
+    <div style="display:flex;align-items:flex-start;gap:12px;background:#fffbeb;border-radius:12px;padding:12px">
+      <div style="background:#fef3c7;border-radius:10px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0">⛔</div>
+      <div><strong style="color:var(--txt)">ห้ามออกจากหน้าจอ</strong><br><span style="color:var(--muted);font-size:.88rem">ตรวจจับการสลับแท็บ / ออกจากหน้าต่าง</span></div>
+    </div>
+    <div style="display:flex;align-items:flex-start;gap:12px;background:#fef2f2;border-radius:12px;padding:12px">
+      <div style="background:#fee2e2;border-radius:10px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0">⚠️</div>
+      <div><strong style="color:var(--red)">ส่งอัตโนมัติเมื่อทุจริต</strong><br><span style="color:var(--muted);font-size:.88rem">ละเมิด 2 ครั้ง → ส่งข้อสอบอัตโนมัติ</span></div>
+    </div>
+    <div style="display:flex;align-items:flex-start;gap:12px;background:#f5f3ff;border-radius:12px;padding:12px">
+      <div style="background:#ede9fe;border-radius:10px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0">🖥️</div>
+      <div><strong style="color:var(--txt)">เปิดเต็มจออัตโนมัติ</strong><br><span style="color:var(--muted);font-size:.88rem">ระบบจะขอเปิดโหมด Fullscreen เมื่อเริ่ม</span></div>
+    </div>
+  </div>
+
+  <button class="btn btn-primary" style="width:100%;font-size:1.1rem" onclick="startQuiz()">🎯 เริ่มทำข้อสอบ!</button>
+</div>
+</div>
+
+<!-- ══════════════ SCREEN 4 : QUIZ ══════════════ -->
+<div id="screen-quiz" class="screen" style="align-items:flex-start;overflow-y:auto">
+<div id="qwrap" style="max-width:680px;width:100%;padding-top:20px;padding-bottom:40px;animation:fadeUp .4s ease">
+
+  <!-- Top bar -->
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px">
+    <div class="glass" style="padding:10px 18px;text-align:center">
+      <div style="color:rgba(255,255,255,.6);font-size:.75rem">คะแนน</div>
+      <div id="sc" style="color:#fff;font-weight:900;font-size:1.5rem;line-height:1">0</div>
+    </div>
+    <div style="color:rgba(255,255,255,.75);font-weight:700;font-size:1rem">
+      ข้อ <span id="qcur">1</span>/<span id="qtot">20</span>
+    </div>
+    <div class="glass" style="padding:10px 18px;text-align:center">
+      <div style="color:rgba(255,255,255,.6);font-size:.75rem">เตือน</div>
+      <div id="vdisp" style="color:#fca5a5;font-weight:900;font-size:1.5rem;line-height:1">0/2</div>
+    </div>
+  </div>
+
+  <!-- Progress bar -->
+  <div class="ptrack" style="margin-bottom:14px">
+    <div class="pfill" id="pbar" style="width:0%"></div>
+  </div>
+
+  <!-- Student strip -->
+  <div style="text-align:center;color:rgba(255,255,255,.4);font-size:.8rem;margin-bottom:14px" id="qlabel"></div>
+
+  <!-- Question card -->
+  <div id="qcard" class="qcard card" style="padding:36px;margin-bottom:0">
+    <div style="text-align:center;margin-bottom:14px">
+      <span id="qnum" style="background:linear-gradient(135deg,var(--indigo),var(--violet));color:#fff;padding:5px 18px;border-radius:20px;font-size:.82rem;font-weight:700">ข้อที่ 1</span>
+    </div>
+
+    <!-- Grammar structure reminder -->
+    <div style="text-align:center;margin-bottom:16px">
+      <div class="gbadge" style="justify-content:center;display:inline-flex;background:rgba(99,102,241,.08);border-color:rgba(99,102,241,.2)">
+        <span class="part-a" style="color:#6366f1">a/an</span>
+        <span style="color:#94a3b8">+</span>
+        <span class="part-adj" style="color:#d97706">adjective</span>
+        <span style="color:#94a3b8">+</span>
+        <span class="part-n" style="color:#16a34a">noun</span>
+      </div>
+    </div>
+
+    <div id="qemoji" style="font-size:3.8rem;text-align:center;display:block;margin:10px 0;animation:float 3s ease-in-out infinite">📚</div>
+    <div id="qt" style="font-size:1.9rem;font-weight:900;color:var(--txt);text-align:center;margin-bottom:6px">-</div>
+    <div style="text-align:center;color:#94a3b8;font-size:.88rem;margin-bottom:28px">เลือกคำแปลภาษาอังกฤษที่ถูกต้อง</div>
+
+    <div id="opts"></div>
+
+    <!-- Feedback -->
+    <div id="fb" style="text-align:center;min-height:46px;display:none">
+      <div id="fbt" style="font-size:1.05rem;font-weight:700"></div>
+      <div id="fba" style="font-size:.9rem;color:var(--muted);margin-top:3px"></div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ══════════════ SCREEN 5 : RESULT ══════════════ -->
+<div id="screen-result" class="screen" style="overflow-y:auto">
+<div class="card" style="max-width:600px;animation:bounceIn .7s ease;margin:20px 0">
+
+  <div style="text-align:center;margin-bottom:20px">
+    <div id="remoji" style="font-size:4rem;margin-bottom:8px;animation:float 3s ease-in-out infinite">🏆</div>
+    <h2 id="rgrade" style="font-size:1.7rem;font-weight:900;color:var(--txt)">-</h2>
+    <p id="rsub" style="color:var(--muted)">-</p>
+  </div>
+
+  <!-- Big score -->
+  <div style="background:linear-gradient(135deg,var(--indigo),var(--violet));border-radius:20px;padding:28px;text-align:center;color:#fff;margin-bottom:22px">
+    <div style="font-size:.9rem;opacity:.8;margin-bottom:4px">คะแนนที่ได้</div>
+    <div id="rscbig" style="font-size:4.2rem;font-weight:900;line-height:1">0</div>
+    <div style="font-size:1.5rem;opacity:.8">/ 20 คะแนน</div>
+    <div id="rpct" style="font-size:1.15rem;margin-top:8px;opacity:.9">0%</div>
+  </div>
+
+  <!-- Student info -->
+  <div style="background:#f8f9ff;border-radius:16px;padding:16px;margin-bottom:22px">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center">
+      <div>
+        <div style="color:var(--muted);font-size:.8rem">ชื่อ-นามสกุล</div>
+        <div id="rname" style="font-weight:800;color:var(--txt)">-</div>
+      </div>
+      <div>
+        <div style="color:var(--muted);font-size:.8rem">ชั้น / เลขที่</div>
+        <div id="rcls" style="font-weight:800;color:var(--txt)">-</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wrong answers -->
+  <div id="wsec" style="margin-bottom:22px">
+    <div style="font-weight:800;color:var(--txt);margin-bottom:12px;display:flex;align-items:center;gap:8px">
+      ❌ คำตอบที่ตอบผิด
+      <span id="wbdg" class="bdg b-fl">0 ข้อ</span>
+    </div>
+    <div id="wlist"></div>
+  </div>
+
+  <!-- Actions -->
+  <div style="display:flex;gap:12px">
+    <button class="btn btn-primary" style="flex:1;font-size:1rem" onclick="restart()">🔄 ทำใหม่</button>
+    <button class="btn btn-success" style="flex:1" onclick="go('welcome')">🏠 หน้าหลัก</button>
+  </div>
+  <p style="text-align:center;margin-top:14px;color:#94a3b8;font-size:.82rem">✅ บันทึกคะแนนลงในระบบแล้ว</p>
+</div>
+</div>
+
+<!-- ══════════════ SCREEN 6 : ADMIN ══════════════ -->
+<div id="screen-admin" class="screen" style="align-items:flex-start;overflow-y:auto">
+<div class="adm-wrap">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:12px">
+    <div>
+      <div style="font-size:.82rem;color:var(--muted);font-weight:600">🔐 แผงควบคุมผู้ดูแลระบบ</div>
+      <h2 style="font-size:1.5rem;font-weight:900;color:var(--txt)">Parts of Speech Quiz</h2>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-sm" style="background:linear-gradient(135deg,var(--green),#16a34a);color:#fff;padding:10px 18px" onclick="exportCSV()">📥 Export CSV</button>
+      <button class="btn btn-danger btn-sm" onclick="clearAll()">🗑️ ลบข้อมูล</button>
+      <button class="btn btn-sm" style="background:#e5e7eb;color:#374151;padding:10px 18px" onclick="go('welcome')">← ออก</button>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div id="astats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin-bottom:22px"></div>
+
+  <!-- Filter -->
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap">
+    <strong style="color:#374151;font-size:.9rem">ฟิลเตอร์:</strong>
+    <select id="aflt" class="inp" style="width:auto;padding:8px 14px;appearance:none;cursor:pointer" onchange="renderTable()">
+      <option value="">ทุกชั้น</option>
+      <optgroup label="ม.4"><option>ม.4/1</option><option>ม.4/2</option><option>ม.4/3</option><option>ม.4/4</option></optgroup>
+      <optgroup label="ม.5"><option>ม.5/1</option><option>ม.5/2</option><option>ม.5/3</option><option>ม.5/4</option></optgroup>
+    </select>
+    <span id="acnt" style="color:var(--muted);font-size:.88rem"></span>
+  </div>
+
+  <!-- Table -->
+  <div style="overflow-x:auto;border-radius:14px;border:1px solid #e5e7eb">
+    <table class="atbl">
+      <thead><tr>
+        <th>#</th><th>ชื่อ</th><th>นามสกุล</th><th>เลขที่</th><th>ชั้น</th><th>คะแนน</th><th>ระดับ</th><th>เวลา</th>
+      </tr></thead>
+      <tbody id="atbody"><tr><td colspan="8" style="text-align:center;padding:40px;color:#94a3b8">ยังไม่มีข้อมูล</td></tr></tbody>
+    </table>
+  </div>
+</div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// QUESTION BANK
+// ═══════════════════════════════════════════════
+const QS = [
+  {id:1,th:'นักเรียนขยัน',e:'👨‍🎓',ans:'a hard-working student',
+    opts:['a hard-working student','a lazy student','a clever student','a kind student']},
+  {id:2,th:'ครูใจดี',e:'👩‍🏫',ans:'a kind teacher',
+    opts:['a kind teacher','a smart teacher','a strict teacher','a tall teacher']},
+  {id:3,th:'หนังสือใหม่',e:'📚',ans:'a new book',
+    opts:['a new book','an old book','a big book','a small book']},
+  {id:4,th:'ห้องเรียนสะอาด',e:'🏫',ans:'a clean classroom',
+    opts:['a clean classroom','a dirty classroom','a big classroom','a new classroom']},
+  {id:5,th:'บ้านสวย',e:'🏠',ans:'a beautiful house',
+    opts:['a beautiful house','a big house','a new house','an old house']},
+  {id:6,th:'ผู้ชายสูง',e:'🧍',ans:'a tall man',
+    opts:['a tall man','a short man','a smart man','a kind man']},
+  {id:7,th:'ผู้หญิงฉลาด',e:'👩‍💼',ans:'a smart woman',
+    opts:['a smart woman','a kind woman','a beautiful woman','a tall woman']},
+  {id:8,th:'โทรศัพท์แพง',e:'📱',ans:'an expensive phone',
+    opts:['an expensive phone','a expensive phone','a cheap phone','a new phone']},
+  {id:9,th:'คอมพิวเตอร์เก่า',e:'💻',ans:'an old computer',
+    opts:['an old computer','a old computer','a new computer','a fast computer']},
+  {id:10,th:'รถยนต์เร็ว',e:'🚗',ans:'a fast car',
+    opts:['a fast car','a slow car','a big car','an expensive car']},
+  {id:11,th:'กระเป๋าเล็ก',e:'🎒',ans:'a small bag',
+    opts:['a small bag','a big bag','a new bag','a beautiful bag']},
+  {id:12,th:'โรงเรียนใหญ่',e:'🏫',ans:'a big school',
+    opts:['a big school','a small school','a new school','a good school']},
+  {id:13,th:'เพื่อนดี',e:'🤝',ans:'a good friend',
+    opts:['a good friend','a kind friend','a smart friend','a new friend']},
+  {id:14,th:'คำถามง่าย',e:'❓',ans:'an easy question',
+    opts:['an easy question','a easy question','a hard question','an important question']},
+  {id:15,th:'คำตอบถูกต้อง',e:'✅',ans:'a correct answer',
+    opts:['a correct answer','an correct answer','a wrong answer','a good answer']},
+  {id:16,th:'ภาพยนตร์สนุก',e:'🎬',ans:'a fun movie',
+    opts:['a fun movie','a boring movie','a beautiful movie','a new movie']},
+  {id:17,th:'เพลงเพราะ',e:'🎵',ans:'a beautiful song',
+    opts:['a beautiful song','a good song','a fun song','a new song']},
+  {id:18,th:'อาหารอร่อย',e:'🍛',ans:'delicious food',
+    opts:['delicious food','a delicious food','an delicious food','a tasty food']},
+  {id:19,th:'เด็กผู้ชายกล้าหาญ',e:'🦸',ans:'a brave boy',
+    opts:['a brave boy','a smart boy','a kind boy','a tall boy']},
+  {id:20,th:'โอกาสสำคัญ',e:'⭐',ans:'an important opportunity',
+    opts:['an important opportunity','a important opportunity','a big opportunity','a good opportunity']}
+];
+
+const STORAGE='pos_quiz_results_m5';
+const ADMIN_PW='7846';
+const MAX_V=2;
+const L=['A','B','C','D'];
+
+// ─── State ───
+let S={
+  student:{fn:'',ln:'',num:'',cls:''},
+  qs:[],idx:0,score:0,violations:0,
+  answered:false,wrongs:[],submitted:false
+};
+
+// ─── Screen ───
+function go(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const t=document.getElementById('screen-'+name);
+  if(t){t.classList.add('active');t.scrollTop=0}
+}
+
+// ─── Shuffle ───
+function shuffle(a){
+  const r=[...a];
+  for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}
+  return r;
+}
+
+// ─── Register ───
+function reg(){
+  const fn=document.getElementById('fn').value.trim();
+  const ln=document.getElementById('ln').value.trim();
+  const num=document.getElementById('num').value.trim();
+  const cls=document.getElementById('cls').value;
+  if(!fn){mark('fn');toast('กรุณากรอกชื่อ');return}
+  if(!ln){mark('ln');toast('กรุณากรอกนามสกุล');return}
+  if(!num||+num<1||+num>60){mark('num');toast('กรอกเลขที่ให้ถูกต้อง');return}
+  if(!cls){mark('cls');toast('กรุณาเลือกชั้นเรียน');return}
+  S.student={fn,ln,num,cls};
+  document.getElementById('r-name').textContent=fn+' '+ln;
+  document.getElementById('r-info').textContent='ชั้น '+cls+' • เลขที่ '+num;
+  go('rules');
+}
+
+function mark(id){
+  const el=document.getElementById(id);
+  el.classList.add('inp-err');el.focus();
+  setTimeout(()=>el.classList.remove('inp-err'),600);
+}
+
+function toast(msg){
+  Swal.mixin({toast:true,position:'top-end',showConfirmButton:false,timer:2200,
+    timerProgressBar:true,background:'#1e293b',color:'#fff',iconColor:'#fbbf24'})
+    .fire({icon:'warning',title:msg});
+}
+
+// ─── Quiz Start ───
+function startQuiz(){
+  S.qs=shuffle(QS).map(q=>({...q,so:shuffle(q.opts)}));
+  S.idx=0;S.score=0;S.violations=0;S.answered=false;S.wrongs=[];S.submitted=false;
+  document.getElementById('qtot').textContent=S.qs.length;
+  document.getElementById('qlabel').textContent=
+    S.student.fn+' '+S.student.ln+' | ชั้น '+S.student.cls+' เลขที่ '+S.student.num;
+  go('quiz');
+  doFullscreen();
+  startAC();
+  showQ(0);
+}
+
+// ─── Show Question ───
+function showQ(i){
+  if(i>=S.qs.length){finish();return}
+  const q=S.qs[i];
+  S.answered=false;
+  // progress
+  const pct=(i/S.qs.length)*100;
+  document.getElementById('pbar').style.width=pct+'%';
+  document.getElementById('qcur').textContent=i+1;
+  document.getElementById('sc').textContent=S.score;
+  document.getElementById('vdisp').textContent=S.violations+'/'+MAX_V;
+  // question
+  document.getElementById('qnum').textContent='ข้อที่ '+(i+1);
+  document.getElementById('qemoji').textContent=q.e;
+  document.getElementById('qt').textContent=q.th;
+  // feedback hide
+  document.getElementById('fb').style.display='none';
+  // options
+  const oc=document.getElementById('opts');
+  oc.innerHTML='';
+  q.so.forEach((opt,j)=>{
+    const b=document.createElement('button');
+    b.className='opt';
+    b.style.animationDelay=(j*.08)+'s';
+    b.innerHTML=`<span class="oletter">${L[j]}</span><span>${opt}</span>`;
+    b.onclick=()=>pick(b,opt,q,oc);
+    oc.appendChild(b);
+  });
+  // card animation
+  const card=document.getElementById('qcard');
+  card.style.animation='none';void card.offsetWidth;
+  card.style.animation='fadeUp .4s ease forwards';
+}
+
+// ─── Pick Option ───
+function pick(btn,sel,q,oc){
+  if(S.answered)return;
+  S.answered=true;
+  const ok=sel===q.ans;
+  oc.querySelectorAll('.opt').forEach(b=>{
+    b.disabled=true;
+    const txt=b.querySelector('span:last-child').textContent;
+    if(txt===q.ans)b.classList.add('correct');
+    else if(b===btn&&!ok)b.classList.add('wrong');
+  });
+  const fb=document.getElementById('fb');
+  const fbt=document.getElementById('fbt');
+  const fba=document.getElementById('fba');
+  if(ok){
+    S.score++;
+    document.getElementById('sc').textContent=S.score;
+    fbt.style.color='#16a34a';fbt.textContent='✅ ถูกต้อง! เยี่ยมมาก!';
+    fba.textContent='';
+    snd('ok');
+  } else {
+    S.wrongs.push({th:q.th,sel,ans:q.ans});
+    fbt.style.color='var(--red)';fbt.textContent='❌ ไม่ถูกต้อง';
+    fba.textContent='คำตอบที่ถูกต้อง: "'+q.ans+'"';
+    snd('no');
+  }
+  fb.style.display='block';
+  setTimeout(()=>{S.idx++;showQ(S.idx)},1600);
+}
+
+// ─── Finish ───
+function finish(){
+  stopAC();exitFS();S.submitted=true;
+  save();showResult();
+  if(S.score>=15)setTimeout(confetti,400);
+}
+
+// ─── Result ───
+function showResult(){
+  const sc=S.score,pct=Math.round(sc/20*100);
+  let em,gr,sub;
+  if(sc===20){em='🏆';gr='Perfect! สมบูรณ์แบบ!';sub='ได้คะแนนเต็มทุกข้อ! สุดยอดมาก!'}
+  else if(sc>=18){em='🌟';gr='ดีเยี่ยม! Excellent!';sub='ทำได้ดีมากเลย!'}
+  else if(sc>=15){em='😊';gr='ดีมาก! Very Good!';sub='เกือบสมบูรณ์แบบแล้ว!'}
+  else if(sc>=12){em='👍';gr='ผ่าน Good!';sub='พยายามต่อไปนะ!'}
+  else if(sc>=10){em='📚';gr='พอใช้ Fair';sub='ต้องฝึกฝนเพิ่มเติมนะ!'}
+  else{em='💪';gr='ต้องพัฒนา';sub='ลองทำใหม่อีกครั้ง!'}
+  document.getElementById('remoji').textContent=em;
+  document.getElementById('rgrade').textContent=gr;
+  document.getElementById('rsub').textContent=sub;
+  document.getElementById('rscbig').textContent=sc;
+  document.getElementById('rpct').textContent=pct+'%';
+  document.getElementById('rname').textContent=S.student.fn+' '+S.student.ln;
+  document.getElementById('rcls').textContent=S.student.cls+' / เลขที่ '+S.student.num;
+  // wrongs
+  const wl=document.getElementById('wlist');
+  const wbdg=document.getElementById('wbdg');
+  wbdg.textContent=S.wrongs.length+' ข้อ';
+  if(S.wrongs.length===0){
+    wbdg.className='bdg b-ex';
+    wl.innerHTML='<div style="text-align:center;padding:16px;color:#16a34a;font-weight:700">🎉 ไม่มีข้อผิดเลย! สมบูรณ์แบบ!</div>';
+  } else {
+    wbdg.className='bdg b-fl';
+    wl.innerHTML=S.wrongs.map((w,i)=>`
+      <div class="wi">
+        <div style="font-weight:700;color:var(--muted);min-width:20px">${i+1}.</div>
+        <div>
+          <div style="font-weight:700;color:var(--txt)">${w.th}</div>
+          <div style="color:var(--red);font-size:.88rem">ตอบ: ${w.sel}</div>
+          <div style="color:var(--green);font-size:.88rem">✓ ${w.ans}</div>
+        </div>
+      </div>`).join('');
+  }
+  go('result');
+}
+
+function restart(){
+  ['fn','ln','num'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('cls').value='';
+  go('register');
+}
+
+// ─── Storage ───
+function save(){
+  try{
+    const rs=load();
+    rs.push({
+      id:Date.now(),fn:S.student.fn,ln:S.student.ln,
+      num:S.student.num,cls:S.student.cls,
+      score:S.score,total:20,v:S.violations,
+      ts:new Date().toLocaleString('th-TH',{timeZone:'Asia/Bangkok'})
+    });
+    localStorage.setItem(STORAGE,JSON.stringify(rs));
+  }catch(e){}
+}
+function load(){try{return JSON.parse(localStorage.getItem(STORAGE)||'[]')}catch(e){return[]}}
+
+// ─── Admin ───
+function adminLogin(){
+  Swal.fire({
+    title:'🔐 รหัสผ่าน Admin',
+    input:'password',
+    inputPlaceholder:'กรอกรหัสผ่าน',
+    inputAttributes:{autocomplete:'off',style:'font-family:Kanit;font-size:1.1rem;text-align:center'},
+    confirmButtonText:'เข้าสู่ระบบ',
+    cancelButtonText:'ยกเลิก',
+    showCancelButton:true,
+    confirmButtonColor:'#6366f1',cancelButtonColor:'#94a3b8'
+  }).then(r=>{
+    if(r.isConfirmed){
+      if(r.value===ADMIN_PW){renderAdmin();go('admin')}
+      else Swal.fire({icon:'error',title:'รหัสผ่านไม่ถูกต้อง',confirmButtonColor:'#6366f1'});
+    }
+  });
+}
+
+function renderAdmin(){renderStats();renderTable()}
+
+function renderStats(){
+  const rs=load();
+  const el=document.getElementById('astats');
+  if(!rs.length){el.innerHTML='<div style="color:#94a3b8;grid-column:1/-1;text-align:center;padding:20px">ยังไม่มีข้อมูล</div>';return}
+  const avg=(rs.reduce((s,r)=>s+r.score,0)/rs.length).toFixed(1);
+  const mx=Math.max(...rs.map(r=>r.score));
+  const mn=Math.min(...rs.map(r=>r.score));
+  const pass=rs.filter(r=>r.score>=12).length;
+  const g=(bg,val,lab,sub)=>`<div style="background:${bg};border-radius:16px;padding:20px;color:#fff;text-align:center"><div style="font-size:.8rem;opacity:.8">${lab}</div><div style="font-size:2rem;font-weight:900">${val}</div><div style="font-size:.8rem;opacity:.7">${sub}</div></div>`;
+  el.innerHTML=
+    g('linear-gradient(135deg,#6366f1,#8b5cf6)',rs.length,'ผู้เข้าสอบ','คน')+
+    g('linear-gradient(135deg,#10b981,#059669)',avg,'คะแนนเฉลี่ย','/ 20')+
+    g('linear-gradient(135deg,#f59e0b,#d97706)',mx+'/'+mn,'สูงสุด / ต่ำสุด','คะแนน')+
+    g('linear-gradient(135deg,#ec4899,#db2777)',pass,'ผ่าน (≥12)',rs.length?Math.round(pass/rs.length*100)+'%':'0%');
+}
+
+function renderTable(){
+  const flt=document.getElementById('aflt').value;
+  let rs=load();
+  if(flt)rs=rs.filter(r=>r.cls===flt);
+  rs.sort((a,b)=>a.cls<b.cls?-1:a.cls>b.cls?1:b.score-a.score);
+  document.getElementById('acnt').textContent=rs.length+' รายการ';
+  const tb=document.getElementById('atbody');
+  if(!rs.length){tb.innerHTML='<tr><td colspan="8" style="text-align:center;padding:40px;color:#94a3b8">ไม่พบข้อมูล</td></tr>';return}
+  tb.innerHTML=rs.map((r,i)=>{
+    let bc,bl;
+    if(r.score>=18){bc='b-ex';bl='ดีเยี่ยม'}else if(r.score>=15){bc='b-vg';bl='ดีมาก'}else if(r.score>=12){bc='b-ok';bl='ผ่าน'}else{bc='b-fl';bl='ไม่ผ่าน'}
+    const vi=r.v>0?`<span title="${r.v} ครั้ง" style="margin-left:4px">⚠️</span>`:'';
+    return`<tr>
+      <td style="color:#94a3b8;font-size:.82rem">${i+1}</td>
+      <td style="font-weight:700">${r.fn}</td>
+      <td>${r.ln}</td>
+      <td style="text-align:center">${r.num}</td>
+      <td><span style="background:#ede9fe;color:#6d28d9;padding:3px 10px;border-radius:12px;font-size:.82rem;font-weight:700">${r.cls}</span></td>
+      <td><span style="font-size:1.15rem;font-weight:900;color:${r.score>=12?'#059669':'#dc2626'}">${r.score}</span><span style="color:#94a3b8;font-size:.82rem">/${r.total}</span>${vi}</td>
+      <td><span class="bdg ${bc}">${bl}</span></td>
+      <td style="color:#94a3b8;font-size:.78rem;white-space:nowrap">${r.ts}</td>
+    </tr>`;
+  }).join('');
+}
+
+function clearAll(){
+  Swal.fire({title:'ยืนยันการลบ',text:'ลบข้อมูลทั้งหมด? ไม่สามารถกู้คืนได้',icon:'warning',
+    showCancelButton:true,confirmButtonText:'ลบทั้งหมด',cancelButtonText:'ยกเลิก',
+    confirmButtonColor:'#ef4444',cancelButtonColor:'#94a3b8'
+  }).then(r=>{
+    if(r.isConfirmed){localStorage.removeItem(STORAGE);renderAdmin();
+      Swal.fire({icon:'success',title:'ลบข้อมูลแล้ว',timer:1500,showConfirmButton:false})}
+  });
+}
+
+function exportCSV(){
+  const rs=load();
+  if(!rs.length){toast('ไม่มีข้อมูล');return}
+  const hd='ลำดับ,ชื่อ,นามสกุล,เลขที่,ชั้น,คะแนน,คะแนนเต็ม,%,เตือน,วันที่';
+  const rows=rs.map((r,i)=>`${i+1},"${r.fn}","${r.ln}",${r.num},"${r.cls}",${r.score},${r.total},${Math.round(r.score/r.total*100)}%,${r.v||0},"${r.ts}"`);
+  const blob=new Blob(['\ufeff'+[hd,...rows].join('\n')],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='pos_quiz_'+new Date().toLocaleDateString('th-TH').replace(/\//g,'-')+'.csv';a.click();
+}
+
+// ─── Anti-cheat ───
+let AC={};let alertUp=false;let vcool=false;
+
+function startAC(){
+  S.violations=0;alertUp=false;vcool=false;
+  AC.vis=()=>{if(document.hidden&&!S.submitted)trigV('ตรวจพบการสลับแท็บ!')};
+  AC.blur=()=>{if(!S.submitted&&!alertUp)trigV('ตรวจพบการออกจากหน้าต่าง!')};
+  AC.fs=()=>{if(!document.fullscreenElement&&!document.webkitFullscreenElement&&!S.submitted)trigV('ออกจากโหมดเต็มจอ!')};
+  AC.ctx=e=>e.preventDefault();
+  AC.key=e=>{
+    const k=e.key.toLowerCase();
+    if(e.key==='F12'||
+      (e.ctrlKey&&['c','v','u','a','s','p','f'].includes(k))||
+      (e.ctrlKey&&e.shiftKey&&['i','j','c'].includes(k))||
+      e.key==='F5'||(e.ctrlKey&&k==='r'))e.preventDefault();
+  };
+  document.addEventListener('visibilitychange',AC.vis);
+  window.addEventListener('blur',AC.blur);
+  document.addEventListener('fullscreenchange',AC.fs);
+  document.addEventListener('webkitfullscreenchange',AC.fs);
+  document.addEventListener('contextmenu',AC.ctx);
+  document.addEventListener('keydown',AC.key);
+}
+
+function stopAC(){
+  document.removeEventListener('visibilitychange',AC.vis);
+  window.removeEventListener('blur',AC.blur);
+  document.removeEventListener('fullscreenchange',AC.fs);
+  document.removeEventListener('webkitfullscreenchange',AC.fs);
+  document.removeEventListener('contextmenu',AC.ctx);
+  document.removeEventListener('keydown',AC.key);
+}
+
+function trigV(msg){
+  if(vcool||S.submitted||alertUp)return;
+  vcool=true;setTimeout(()=>vcool=false,3500);
+  S.violations++;
+  document.getElementById('vdisp').textContent=S.violations+'/'+MAX_V;
+  const bn=document.getElementById('vbanner');
+  document.getElementById('vtxt').textContent=msg;
+  bn.style.display='block';setTimeout(()=>bn.style.display='none',3500);
+  snd('warn');
+  alertUp=true;
+  if(S.violations>=MAX_V){
+    Swal.fire({icon:'error',title:'⛔ ส่งข้อสอบอัตโนมัติ',
+      html:'<div style="font-family:Kanit">ตรวจพบการทุจริต<br>ข้อสอบถูกส่งอัตโนมัติ</div>',
+      confirmButtonText:'ดูผลการสอบ',confirmButtonColor:'#6366f1',
+      allowOutsideClick:false,allowEscapeKey:false
+    }).then(()=>{alertUp=false;finish()});
+  } else {
+    Swal.fire({icon:'warning',title:'⚠️ คำเตือน',
+      html:`<div style="font-family:Kanit">${msg}<br><br><strong style="color:#ef4444">คำเตือนครั้งที่ ${S.violations}/${MAX_V}</strong><br>ละเมิดอีกครั้งจะส่งอัตโนมัติ</div>`,
+      confirmButtonText:'เข้าใจแล้ว',confirmButtonColor:'#6366f1',
+      allowOutsideClick:false,allowEscapeKey:false
+    }).then(()=>{alertUp=false;doFullscreen()});
+  }
+}
+
+// ─── Fullscreen ───
+function doFullscreen(){
+  const e=document.documentElement;
+  if(e.requestFullscreen)e.requestFullscreen().catch(()=>{});
+  else if(e.webkitRequestFullscreen)e.webkitRequestFullscreen();
+}
+function exitFS(){
+  if(document.exitFullscreen)document.exitFullscreen().catch(()=>{});
+  else if(document.webkitExitFullscreen)document.webkitExitFullscreen();
+}
+
+// ─── Sound ───
+let aCtx=null;
+function snd(t){
+  try{
+    if(!aCtx)aCtx=new(window.AudioContext||window.webkitAudioContext)();
+    const o=aCtx.createOscillator(),g=aCtx.createGain();
+    o.connect(g);g.connect(aCtx.destination);
+    if(t==='ok'){
+      o.frequency.setValueAtTime(523,aCtx.currentTime);
+      o.frequency.setValueAtTime(659,aCtx.currentTime+.1);
+      o.frequency.setValueAtTime(784,aCtx.currentTime+.2);
+      g.gain.setValueAtTime(.25,aCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001,aCtx.currentTime+.5);
+      o.start();o.stop(aCtx.currentTime+.5);
+    } else if(t==='no'){
+      o.frequency.setValueAtTime(220,aCtx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(110,aCtx.currentTime+.3);
+      g.gain.setValueAtTime(.2,aCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001,aCtx.currentTime+.3);
+      o.start();o.stop(aCtx.currentTime+.3);
+    } else {
+      o.frequency.setValueAtTime(440,aCtx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(220,aCtx.currentTime+.4);
+      g.gain.setValueAtTime(.15,aCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001,aCtx.currentTime+.4);
+      o.start();o.stop(aCtx.currentTime+.4);
+    }
+  }catch(e){}
+}
+
+// ─── Confetti ───
+function confetti(){
+  const cols=['#6366f1','#8b5cf6','#22c55e','#f59e0b','#ef4444','#ec4899','#06b6d4','#fcd34d'];
+  for(let i=0;i<90;i++){
+    setTimeout(()=>{
+      const el=document.createElement('div');
+      el.className='conf';
+      el.style.cssText=`left:${Math.random()*100}vw;top:-20px;width:${Math.random()*12+5}px;height:${Math.random()*12+5}px;background:${cols[~~(Math.random()*cols.length)]};border-radius:${Math.random()>.5?'50%':'3px'};animation-duration:${Math.random()*2+2.5}s`;
+      document.body.appendChild(el);
+      setTimeout(()=>el.remove(),5000);
+    },Math.random()*1200);
+  }
+}
+
+// ─── Prevent copy/drag ───
+document.addEventListener('copy',e=>e.preventDefault());
+document.addEventListener('cut',e=>e.preventDefault());
+document.addEventListener('paste',e=>e.preventDefault());
+document.addEventListener('dragstart',e=>e.preventDefault());
+
+// ─── Swal font inject ───
+const ss=document.createElement('style');
+ss.textContent='.swal2-popup{font-family:"Kanit",sans-serif!important}.swal2-title{font-family:"Kanit",sans-serif!important}';
+document.head.appendChild(ss);
+
+console.log('%c🎯 Parts of Speech Quiz — J. Suttiprapa','color:#6366f1;font-size:16px;font-weight:900');
+</script>
+</body>
+</html>
