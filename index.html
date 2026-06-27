@@ -82,11 +82,6 @@ label{display:block;font-weight:600;color:#374151;margin-bottom:8px;font-size:.9
 .ptrack{height:10px;background:rgba(255,255,255,.15);border-radius:10px;overflow:hidden}
 .pfill{height:100%;background:linear-gradient(90deg,var(--indigo),var(--violet),#ec4899);
   border-radius:10px;transition:width .6s cubic-bezier(.4,0,.2,1)}
-/* ── VIOLATION BANNER ── */
-#vbanner{position:fixed;top:0;left:0;right:0;z-index:9999;display:none;
-  background:linear-gradient(135deg,var(--red),#b91c1c);color:#fff;
-  text-align:center;padding:13px;font-weight:700;font-size:1rem;
-  animation:fadeUp .3s ease}
 /* ── SCORE CIRCLE ── */
 .score-ring{position:relative;width:140px;height:140px;margin:0 auto 24px}
 .score-ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
@@ -133,9 +128,6 @@ label{display:block;font-weight:600;color:#374151;margin-bottom:8px;font-size:.9
   <span class="bg-word" style="left:10%;top:78%;--d:16s;--del:-9s;--r:-6deg;--r2:-2deg">PHRASE</span>
   <span class="bg-word" style="left:80%;top:30%;--d:23s;--del:-5s;--r:4deg;--r2:8deg">an</span>
 </div>
-
-<!-- Violation banner -->
-<div id="vbanner">⚠️ <span id="vtxt">ตรวจพบการทุจริต!</span></div>
 
 <!-- ══════════════ SCREEN 1 : WELCOME ══════════════ -->
 <div id="screen-welcome" class="screen active">
@@ -248,16 +240,8 @@ label{display:block;font-weight:600;color:#374151;margin-bottom:8px;font-size:.9
       <div><strong style="color:var(--txt)">สลับลำดับข้อสอบ</strong><br><span style="color:var(--muted);font-size:.88rem">ข้อสอบและตัวเลือกถูกสุ่มทุกครั้ง</span></div>
     </div>
     <div style="display:flex;align-items:flex-start;gap:12px;background:#fffbeb;border-radius:12px;padding:12px">
-      <div style="background:#fef3c7;border-radius:10px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0">⛔</div>
-      <div><strong style="color:var(--txt)">ห้ามออกจากหน้าจอ</strong><br><span style="color:var(--muted);font-size:.88rem">ตรวจจับการสลับแท็บ / ออกจากหน้าต่าง</span></div>
-    </div>
-    <div style="display:flex;align-items:flex-start;gap:12px;background:#fef2f2;border-radius:12px;padding:12px">
-      <div style="background:#fee2e2;border-radius:10px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0">⚠️</div>
-      <div><strong style="color:var(--red)">ส่งอัตโนมัติเมื่อทุจริต</strong><br><span style="color:var(--muted);font-size:.88rem">ละเมิด 2 ครั้ง → ส่งข้อสอบอัตโนมัติ</span></div>
-    </div>
-    <div style="display:flex;align-items:flex-start;gap:12px;background:#f5f3ff;border-radius:12px;padding:12px">
-      <div style="background:#ede9fe;border-radius:10px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0">🖥️</div>
-      <div><strong style="color:var(--txt)">เปิดเต็มจออัตโนมัติ</strong><br><span style="color:var(--muted);font-size:.88rem">ระบบจะขอเปิดโหมด Fullscreen เมื่อเริ่ม</span></div>
+      <div style="background:#fef3c7;border-radius:10px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0">⏱️</div>
+      <div><strong style="color:var(--txt)">มีฟีดแบ็กทันที</strong><br><span style="color:var(--muted);font-size:.88rem">เห็นคำตอบที่ถูกหลังจากเลือกทุกข้อ</span></div>
     </div>
   </div>
 
@@ -279,8 +263,8 @@ label{display:block;font-weight:600;color:#374151;margin-bottom:8px;font-size:.9
       ข้อ <span id="qcur">1</span>/<span id="qtot">20</span>
     </div>
     <div class="glass" style="padding:10px 18px;text-align:center">
-      <div style="color:rgba(255,255,255,.6);font-size:.75rem">เตือน</div>
-      <div id="vdisp" style="color:#fca5a5;font-weight:900;font-size:1.5rem;line-height:1">0/2</div>
+      <div style="color:rgba(255,255,255,.6);font-size:.75rem">เต็ม</div>
+      <div style="color:#86efac;font-weight:900;font-size:1.5rem;line-height:1">20</div>
     </div>
   </div>
 
@@ -465,13 +449,12 @@ const QS = [
 
 const STORAGE='pos_quiz_results_m5';
 const ADMIN_PW='7846';
-const MAX_V=2;
 const L=['A','B','C','D'];
 
 // ─── State ───
 let S={
   student:{fn:'',ln:'',num:'',cls:''},
-  qs:[],idx:0,score:0,violations:0,
+  qs:[],idx:0,score:0,
   answered:false,wrongs:[],submitted:false
 };
 
@@ -520,13 +503,11 @@ function toast(msg){
 // ─── Quiz Start ───
 function startQuiz(){
   S.qs=shuffle(QS).map(q=>({...q,so:shuffle(q.opts)}));
-  S.idx=0;S.score=0;S.violations=0;S.answered=false;S.wrongs=[];S.submitted=false;
+  S.idx=0;S.score=0;S.answered=false;S.wrongs=[];S.submitted=false;
   document.getElementById('qtot').textContent=S.qs.length;
   document.getElementById('qlabel').textContent=
     S.student.fn+' '+S.student.ln+' | ชั้น '+S.student.cls+' เลขที่ '+S.student.num;
   go('quiz');
-  doFullscreen();
-  startAC();
   showQ(0);
 }
 
@@ -540,7 +521,6 @@ function showQ(i){
   document.getElementById('pbar').style.width=pct+'%';
   document.getElementById('qcur').textContent=i+1;
   document.getElementById('sc').textContent=S.score;
-  document.getElementById('vdisp').textContent=S.violations+'/'+MAX_V;
   // question
   document.getElementById('qnum').textContent='ข้อที่ '+(i+1);
   document.getElementById('qemoji').textContent=q.e;
@@ -596,7 +576,7 @@ function pick(btn,sel,q,oc){
 
 // ─── Finish ───
 function finish(){
-  stopAC();exitFS();S.submitted=true;
+  S.submitted=true;
   save();showResult();
   if(S.score>=15)setTimeout(confetti,400);
 }
@@ -653,7 +633,7 @@ function save(){
     rs.push({
       id:Date.now(),fn:S.student.fn,ln:S.student.ln,
       num:S.student.num,cls:S.student.cls,
-      score:S.score,total:20,v:S.violations,
+      score:S.score,total:20,
       ts:new Date().toLocaleString('th-TH',{timeZone:'Asia/Bangkok'})
     });
     localStorage.setItem(STORAGE,JSON.stringify(rs));
@@ -709,14 +689,13 @@ function renderTable(){
   tb.innerHTML=rs.map((r,i)=>{
     let bc,bl;
     if(r.score>=18){bc='b-ex';bl='ดีเยี่ยม'}else if(r.score>=15){bc='b-vg';bl='ดีมาก'}else if(r.score>=12){bc='b-ok';bl='ผ่าน'}else{bc='b-fl';bl='ไม่ผ่าน'}
-    const vi=r.v>0?`<span title="${r.v} ครั้ง" style="margin-left:4px">⚠️</span>`:'';
     return`<tr>
       <td style="color:#94a3b8;font-size:.82rem">${i+1}</td>
       <td style="font-weight:700">${r.fn}</td>
       <td>${r.ln}</td>
       <td style="text-align:center">${r.num}</td>
       <td><span style="background:#ede9fe;color:#6d28d9;padding:3px 10px;border-radius:12px;font-size:.82rem;font-weight:700">${r.cls}</span></td>
-      <td><span style="font-size:1.15rem;font-weight:900;color:${r.score>=12?'#059669':'#dc2626'}">${r.score}</span><span style="color:#94a3b8;font-size:.82rem">/${r.total}</span>${vi}</td>
+      <td><span style="font-size:1.15rem;font-weight:900;color:${r.score>=12?'#059669':'#dc2626'}">${r.score}</span><span style="color:#94a3b8;font-size:.82rem">/${r.total}</span></td>
       <td><span class="bdg ${bc}">${bl}</span></td>
       <td style="color:#94a3b8;font-size:.78rem;white-space:nowrap">${r.ts}</td>
     </tr>`;
@@ -736,80 +715,11 @@ function clearAll(){
 function exportCSV(){
   const rs=load();
   if(!rs.length){toast('ไม่มีข้อมูล');return}
-  const hd='ลำดับ,ชื่อ,นามสกุล,เลขที่,ชั้น,คะแนน,คะแนนเต็ม,%,เตือน,วันที่';
-  const rows=rs.map((r,i)=>`${i+1},"${r.fn}","${r.ln}",${r.num},"${r.cls}",${r.score},${r.total},${Math.round(r.score/r.total*100)}%,${r.v||0},"${r.ts}"`);
+  const hd='ลำดับ,ชื่อ,นามสกุล,เลขที่,ชั้น,คะแนน,คะแนนเต็ม,%,วันที่';
+  const rows=rs.map((r,i)=>`${i+1},"${r.fn}","${r.ln}",${r.num},"${r.cls}",${r.score},${r.total},${Math.round(r.score/r.total*100)}%,"${r.ts}"`);
   const blob=new Blob(['\ufeff'+[hd,...rows].join('\n')],{type:'text/csv;charset=utf-8;'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
   a.download='pos_quiz_'+new Date().toLocaleDateString('th-TH').replace(/\//g,'-')+'.csv';a.click();
-}
-
-// ─── Anti-cheat ───
-let AC={};let alertUp=false;let vcool=false;
-
-function startAC(){
-  S.violations=0;alertUp=false;vcool=false;
-  AC.vis=()=>{if(document.hidden&&!S.submitted)trigV('ตรวจพบการสลับแท็บ!')};
-  AC.blur=()=>{if(!S.submitted&&!alertUp)trigV('ตรวจพบการออกจากหน้าต่าง!')};
-  AC.fs=()=>{if(!document.fullscreenElement&&!document.webkitFullscreenElement&&!S.submitted)trigV('ออกจากโหมดเต็มจอ!')};
-  AC.ctx=e=>e.preventDefault();
-  AC.key=e=>{
-    const k=e.key.toLowerCase();
-    if(e.key==='F12'||
-      (e.ctrlKey&&['c','v','u','a','s','p','f'].includes(k))||
-      (e.ctrlKey&&e.shiftKey&&['i','j','c'].includes(k))||
-      e.key==='F5'||(e.ctrlKey&&k==='r'))e.preventDefault();
-  };
-  document.addEventListener('visibilitychange',AC.vis);
-  window.addEventListener('blur',AC.blur);
-  document.addEventListener('fullscreenchange',AC.fs);
-  document.addEventListener('webkitfullscreenchange',AC.fs);
-  document.addEventListener('contextmenu',AC.ctx);
-  document.addEventListener('keydown',AC.key);
-}
-
-function stopAC(){
-  document.removeEventListener('visibilitychange',AC.vis);
-  window.removeEventListener('blur',AC.blur);
-  document.removeEventListener('fullscreenchange',AC.fs);
-  document.removeEventListener('webkitfullscreenchange',AC.fs);
-  document.removeEventListener('contextmenu',AC.ctx);
-  document.removeEventListener('keydown',AC.key);
-}
-
-function trigV(msg){
-  if(vcool||S.submitted||alertUp)return;
-  vcool=true;setTimeout(()=>vcool=false,3500);
-  S.violations++;
-  document.getElementById('vdisp').textContent=S.violations+'/'+MAX_V;
-  const bn=document.getElementById('vbanner');
-  document.getElementById('vtxt').textContent=msg;
-  bn.style.display='block';setTimeout(()=>bn.style.display='none',3500);
-  snd('warn');
-  alertUp=true;
-  if(S.violations>=MAX_V){
-    Swal.fire({icon:'error',title:'⛔ ส่งข้อสอบอัตโนมัติ',
-      html:'<div style="font-family:Kanit">ตรวจพบการทุจริต<br>ข้อสอบถูกส่งอัตโนมัติ</div>',
-      confirmButtonText:'ดูผลการสอบ',confirmButtonColor:'#6366f1',
-      allowOutsideClick:false,allowEscapeKey:false
-    }).then(()=>{alertUp=false;finish()});
-  } else {
-    Swal.fire({icon:'warning',title:'⚠️ คำเตือน',
-      html:`<div style="font-family:Kanit">${msg}<br><br><strong style="color:#ef4444">คำเตือนครั้งที่ ${S.violations}/${MAX_V}</strong><br>ละเมิดอีกครั้งจะส่งอัตโนมัติ</div>`,
-      confirmButtonText:'เข้าใจแล้ว',confirmButtonColor:'#6366f1',
-      allowOutsideClick:false,allowEscapeKey:false
-    }).then(()=>{alertUp=false;doFullscreen()});
-  }
-}
-
-// ─── Fullscreen ───
-function doFullscreen(){
-  const e=document.documentElement;
-  if(e.requestFullscreen)e.requestFullscreen().catch(()=>{});
-  else if(e.webkitRequestFullscreen)e.webkitRequestFullscreen();
-}
-function exitFS(){
-  if(document.exitFullscreen)document.exitFullscreen().catch(()=>{});
-  else if(document.webkitExitFullscreen)document.webkitExitFullscreen();
 }
 
 // ─── Sound ───
@@ -832,12 +742,6 @@ function snd(t){
       g.gain.setValueAtTime(.2,aCtx.currentTime);
       g.gain.exponentialRampToValueAtTime(.001,aCtx.currentTime+.3);
       o.start();o.stop(aCtx.currentTime+.3);
-    } else {
-      o.frequency.setValueAtTime(440,aCtx.currentTime);
-      o.frequency.exponentialRampToValueAtTime(220,aCtx.currentTime+.4);
-      g.gain.setValueAtTime(.15,aCtx.currentTime);
-      g.gain.exponentialRampToValueAtTime(.001,aCtx.currentTime+.4);
-      o.start();o.stop(aCtx.currentTime+.4);
     }
   }catch(e){}
 }
@@ -855,12 +759,6 @@ function confetti(){
     },Math.random()*1200);
   }
 }
-
-// ─── Prevent copy/drag ───
-document.addEventListener('copy',e=>e.preventDefault());
-document.addEventListener('cut',e=>e.preventDefault());
-document.addEventListener('paste',e=>e.preventDefault());
-document.addEventListener('dragstart',e=>e.preventDefault());
 
 // ─── Swal font inject ───
 const ss=document.createElement('style');
